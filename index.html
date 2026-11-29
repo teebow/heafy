@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141214">
+<meta name="description" content="Suivi de pratique guitare pour la Modern Metal Masterclass">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Heafy Practice</title>
+<style>
+/*
+VOICE: salle de répète, sobre et direct, pensé pour être lu guitare en main
+IDEA: un rack d'ampli — façade noire, gros chiffres lisibles de loin, voyant rouge
+PICTURE: le chrono et le BPM en très grand, la courbe de progression par exercice
+COLOUR and TYPE: noir charbon, blanc os, rouge lampe #e5383b ; system-ui condensé en gras
+LAYOUT: une colonne, barre d'onglets en bas au pouce, cartes empilées
+*/
+:root{color-scheme:dark;--bg:#141214;--panel:#1e1b1e;--panel2:#272327;--line:#3a3439;--ink:#f2ede6;--mute:#a59ea3;--red:#e5383b;--red2:#ff6b5e;--ok:#9bd17b;
+--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-top:var(--safe-t);padding-bottom:calc(76px + var(--safe-b))}
+h1,h2,.big,.num{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed}
+header{padding:16px 18px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;line-height:1.05;letter-spacing:.2px;white-space:nowrap}
+h1 b{color:var(--red)}
+header small{color:var(--mute);font-size:13px}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+h2{margin:0 0 10px;font-size:20px;line-height:1.1}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{background:transparent}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+select,input[type=text],input[type=number]{min-height:44px;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:16px}
+label{font-size:14px;color:var(--mute);display:block;margin:10px 0 4px}
+/* timer */
+.blk{font-size:15px;color:var(--mute)}
+.blk b{color:var(--ink);font-size:18px}
+.big{font-size:clamp(64px,22vw,112px);font-weight:700;line-height:1;letter-spacing:1px;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.segs{display:flex;gap:6px;margin:0 0 14px}
+.seg{flex:var(--w);height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--red)}
+.seg.done i{width:100%;background:#7d2a2c}
+/* bpm */
+.bpmrow{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:8px;align-items:center}
+.bpm{text-align:center;font-size:clamp(52px,16vw,80px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;transition:color .06s}
+.bpm.beat{color:var(--red2)}
+.bpm small{display:block;font-size:13px;font-weight:500;color:var(--mute);font-family:system-ui,sans-serif}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14px}
+.hint b{color:var(--red2)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px;margin:8px 0}
+.check input{width:24px;height:24px;accent-color:var(--red)}
+ul.log{list-style:none;margin:0;padding:0}
+ul.log li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+ul.log li:first-child{border-top:0}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--panel2);color:var(--mute);white-space:nowrap}
+.tag.ok{color:#14210e;background:var(--ok)}
+.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:12px;padding:10px}
+.stat .num{font-size:30px;line-height:1}
+.stat span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;margin-top:12px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--panel2)}
+.heat i.l1{background:#5a2224}.heat i.l2{background:#a3292c}.heat i.l3{background:var(--red)}.heat i.today{outline:1.5px solid var(--ink)}
+.exhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.exhead .num{font-size:28px}
+.bar{height:8px;border-radius:4px;background:var(--panel2);margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.fig{position:relative;height:140px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{display:grid;place-items:center;height:100%;color:var(--mute);font-size:14px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px;display:flex;align-items:center}
+/* exercises */
+.exedit{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.exedit:first-of-type{border-top:0}
+.exedit .grp{grid-column:1/-1;font-size:12px;color:var(--mute);margin-bottom:-4px}
+.exedit.ex{grid-template-columns:minmax(0,1fr) auto}
+.exedit.ex [data-f=name],.exedit.ex #newName{grid-column:1/-1}
+.exedit.ex .tg{display:flex;gap:8px;align-items:center}.exedit.ex .tg input{width:110px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(20,18,20,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:var(--safe-b);backdrop-filter:blur(8px)}
+nav button{border:0;border-radius:0;background:transparent;min-height:60px;color:var(--mute);font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=true]{color:var(--ink)}
+nav button[aria-current=true] svg{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:15px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;max-width:92vw}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{min-height:32px;padding:0 10px;background:transparent;border-color:var(--bg);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Heafy <b>Practice</b></h1>
+  <small id="today"></small>
+</header>
+<main>
+  <!-- SEANCE -->
+  <section class="view on" id="v-seance" aria-label="Séance">
+    <div class="card" id="timer">
+      <div class="blk" id="blkName"></div>
+      <div class="big" id="clock">08:00</div>
+      <div class="segs" id="segs"></div>
+      <div class="row">
+        <button class="primary grow" id="tPlay">Démarrer</button>
+        <button id="tNext">Bloc suivant</button>
+        <button class="ghost" id="tReset" aria-label="Remettre le chrono à zéro">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Noter un tempo</h2>
+      <label for="exSel">Exercice</label>
+      <select id="exSel"></select>
+      <div style="height:12px"></div>
+      <div class="bpmrow">
+        <button class="sm" data-d="-5">−5</button>
+        <button class="sm" data-d="-1">−1</button>
+        <div class="bpm" id="bpm">80<small>BPM</small></div>
+        <button class="sm" data-d="1">+1</button>
+        <button class="sm" data-d="5">+5</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="metro" class="grow">Métronome</button>
+        <div class="chips" id="subs" role="group" aria-label="Subdivision">
+          <button class="chip" data-s="1">Noires</button>
+          <button class="chip" data-s="2">Croches</button>
+          <button class="chip" data-s="3">Triolets</button>
+          <button class="chip" data-s="4">Doubles</button>
+        </div>
+      </div>
+      <p class="hint" id="hint"></p>
+      <label class="check"><input type="checkbox" id="clean"> Propre 3 fois sur 3, sans tension</label>
+      <label for="note">Note (facultatif)</label>
+      <input type="text" id="note" placeholder="ex. main droite crispée sur la corde de Mi">
+      <div style="height:12px"></div>
+      <button class="primary" id="save" style="width:100%">Enregistrer</button>
+    </div>
+
+    <div class="card">
+      <h2>Aujourd'hui</h2>
+      <ul class="log" id="todayLog"></ul>
+    </div>
+  </section>
+
+  <!-- PROGRES -->
+  <section class="view" id="v-progres" aria-label="Progrès">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="num" id="sStreak">0</div><span>jours d'affilée</span></div>
+        <div class="stat"><div class="num" id="sWeek">0</div><span>min cette semaine</span></div>
+        <div class="stat"><div class="num" id="sDays">0</div><span>jours sur 30</span></div>
+      </div>
+      <div class="heat" id="heat" aria-label="Jours de pratique sur 12 semaines"></div>
+      <p class="mute" style="margin:8px 0 0">12 dernières semaines. Plus la case est rouge, plus la séance a été longue.</p>
+    </div>
+    <div id="exCards"></div>
+  </section>
+
+  <!-- EXERCICES -->
+  <section class="view" id="v-ex" aria-label="Exercices">
+    <div class="card">
+      <h2>Exercices</h2>
+      <p class="mute" style="margin-top:0">Renomme le riff ou le lick de la semaine, et mets un tempo cible si tu en as un (celui de la version rapide du cours, par exemple).</p>
+      <div id="exList"></div>
+      <div class="exedit ex" style="border-top:1px solid var(--line)">
+        <input type="text" id="newName" placeholder="Nouvel exercice" aria-label="Nom du nouvel exercice">
+        <div class="tg"><input type="number" id="newTarget" placeholder="Cible" inputmode="numeric" min="20" max="400" aria-label="Tempo cible"><span class="mute">BPM</span></div>
+        <button id="addEx">Ajouter</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Séance type</h2>
+      <p class="mute" style="margin-top:0">Durée de chaque bloc, en minutes.</p>
+      <div id="blkEdit"></div>
+    </div>
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <p class="mute" style="margin-top:0">Les données restent sur ton téléphone. Exporte-les de temps en temps pour ne rien perdre.</p>
+      <div class="row">
+        <button id="exp">Exporter</button>
+        <button id="impBtn" type="button">Importer</button>
+        <input type="file" id="imp" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="seance" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Séance</button>
+  <button data-v="progres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Progrès</button>
+  <button data-v="ex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Exercices</button>
+</nav>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Annuler</button></div>
+<script src="app.js"></script>
+</body>
+</html>
